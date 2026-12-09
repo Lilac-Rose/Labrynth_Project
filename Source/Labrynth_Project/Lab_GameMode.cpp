@@ -1,6 +1,7 @@
 #include "Lab_GameMode.h"
 #include "Lab_GameState.h"
 #include "Lab_PlayerState.h"
+#include "Lab_GameSession.h"
 #include "Lab_GameInstance.h"
 #include "Lab_HUD.h"
 #include "EngineUtils.h"
@@ -21,6 +22,7 @@ ALab_GameMode::ALab_GameMode()
 	GameStateClass   = ALab_GameState::StaticClass();
 	PlayerStateClass = ALab_PlayerState::StaticClass();
 	HUDClass         = ALab_HUD::StaticClass();
+	GameSessionClass = ALab_GameSession::StaticClass();
 
 	bUseSeamlessTravel = true;
 }
@@ -33,8 +35,24 @@ void ALab_GameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
 
+	// Players should always arrive here via seamless travel from the Lobby (see
+	// HandleSeamlessTravelPlayer) — bAllowJoinInProgress=false on the session means a
+	// fresh direct connection to this level shouldn't be possible in normal play.
+	UE_LOG(LogGameMode, Warning,
+	       TEXT("ALab_GameMode::PostLogin: unexpected direct connection (player didn't "
+	            "arrive via Lobby seamless travel). No pawn spawned for %s."),
+	       *NewPlayer->GetName());
+}
+
+void ALab_GameMode::HandleSeamlessTravelPlayer(AController*& C)
+{
+	Super::HandleSeamlessTravelPlayer(C);
+
+	APlayerController* PC = Cast<APlayerController>(C);
+	if (!PC) return;
+
 	++ConnectedPlayerCount;
-	AllPlayers.Add(NewPlayer);
+	AllPlayers.Add(PC);
 
 	if (ALab_GameState* GS = GetGameState<ALab_GameState>())
 	{
@@ -305,21 +323,38 @@ void ALab_GameMode::OnAllRoundsComplete_Implementation()
 
 FTransform ALab_GameMode::FindSpawnTransform(FName Tag, int32 Index) const
 {
-	TArray<FTransform> Transforms;
+	TArray<FTransform> Found;
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		if (It->ActorHasTag(Tag))
-			Transforms.Add(It->GetActorTransform());
+		{
+			Found.Add(It->GetActorTransform());
+		}
 	}
 
-	if (Transforms.IsEmpty())
+	if (Found.IsEmpty())
 	{
 		UE_LOG(LogGameMode, Warning,
-		       TEXT("ALab_GameMode: No actors with tag '%s' found in the level."), *Tag.ToString());
+		       TEXT("ALab_GameMode: No actor with tag '%s' found in the level."), *Tag.ToString());
 		return FTransform::Identity;
 	}
 
-	return Transforms[Index % Transforms.Num()];
+	// Wrap around and reuse points if Index exceeds how many are actually tagged —
+	// e.g. 4 survivors sharing the 2 tagged SurvivorSpawn points.
+	const int32 WrappedIndex = Index % Found.Num();
+	const int32 Lap = Index / Found.Num();
+
+	FTransform Transform = Found[WrappedIndex];
+	if (Lap > 0)
+	{
+		// Fan players sharing a spawn point out around it instead of stacking exactly
+		// on top of each other. 60 degrees per lap gives 6 distinct directions.
+		constexpr float OffsetRadius = 150.f;
+		const FVector Offset = FVector(OffsetRadius, 0.f, 0.f).RotateAngleAxis(60.f * Lap, FVector::UpVector);
+		Transform.AddToTranslation(Offset);
+	}
+
+	return Transform;
 }
 
 void ALab_GameMode::SpawnAndPossess(APlayerController* PC, TSubclassOf<APawn> PawnClass,

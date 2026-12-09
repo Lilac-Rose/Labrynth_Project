@@ -23,7 +23,10 @@ public class Labrynth_Project : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"Slate",
-			"SlateCore"
+			"SlateCore",
+			"OnlineBase",
+			"HTTP",
+			"EngineSettings"
 		});
 	}
 }

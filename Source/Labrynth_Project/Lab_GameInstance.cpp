@@ -3,6 +3,10 @@
 #include "OnlineSessionSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "SocketSubsystem.h"
+#include "Interfaces/OnlineExternalUIInterface.h"
+#include "GenericPlatform/GenericPlatformHttp.h"
+#include "Online/OnlineSessionNames.h"
+#include "GameMapsSettings.h"
 
 ULab_GameInstance::ULab_GameInstance() {}
 
@@ -22,6 +26,15 @@ void ULab_GameInstance::Init()
 
 			OnDestroySessionHandle = SessionInterface->OnDestroySessionCompleteDelegates.AddUObject(
 				this, &ULab_GameInstance::HandleDestroySessionComplete);
+
+			OnFindSessionsHandle = SessionInterface->OnFindSessionsCompleteDelegates.AddUObject(
+				this, &ULab_GameInstance::HandleFindSessionsComplete);
+
+			OnJoinSessionHandle = SessionInterface->OnJoinSessionCompleteDelegates.AddUObject(
+				this, &ULab_GameInstance::HandleJoinSessionComplete);
+
+			OnInviteAcceptedHandle = SessionInterface->OnSessionUserInviteAcceptedDelegates.AddUObject(
+				this, &ULab_GameInstance::HandleSessionUserInviteAccepted);
 		}
 	}
 	else
@@ -38,21 +51,30 @@ void ULab_GameInstance::Shutdown()
 	{
 		SessionInterface->OnCreateSessionCompleteDelegates.Remove(OnCreateSessionHandle);
 		SessionInterface->OnDestroySessionCompleteDelegates.Remove(OnDestroySessionHandle);
+		SessionInterface->OnFindSessionsCompleteDelegates.Remove(OnFindSessionsHandle);
+		SessionInterface->OnJoinSessionCompleteDelegates.Remove(OnJoinSessionHandle);
+		SessionInterface->OnSessionUserInviteAcceptedDelegates.Remove(OnInviteAcceptedHandle);
 	}
 	Super::Shutdown();
 }
 
-void ULab_GameInstance::HostGame(const FString& TravelMapPath, int32 MaxPlayers)
+void ULab_GameInstance::HostGame(const FString& TravelMapPath, int32 MaxPlayers, const FString& Password)
 {
 	SessionPlayerCount = FMath::Clamp(MaxPlayers, 3, 6);
 	PendingTravelMap = TravelMapPath;
+	LobbyPassword = Password;
 
 	// If no session interface is available (e.g. NULL subsystem not fully initialized),
 	// skip session creation and travel directly. This is fine for LAN testing.
 	if (!SessionInterface.IsValid())
 	{
 		FString URL = TravelMapPath + TEXT("?listen");
-		GetWorld()->ServerTravel(URL);
+		// bAbsolute=true: this is a fresh travel, not relative to the current context.
+		// Defaulting to relative (false) inherits Host from the current WorldContext's
+		// LastURL, which under "Play As Listen Server" PIE is non-empty — that makes
+		// FURL::IsLocalInternal() false and sends Browse() down the pending-connection
+		// path instead of a plain local map load, tripping an ensure in TickWorldTravel.
+		GetWorld()->ServerTravel(URL, /*bAbsolute=*/true);
 		return;
 	}
 
@@ -81,6 +103,16 @@ void ULab_GameInstance::HostGame(const FString& TravelMapPath, int32 MaxPlayers)
 	Settings.bAllowJoinViaPresence = !bUsingNullSubsystem;
 	Settings.bUseLobbiesIfAvailable = !bUsingNullSubsystem;
 
+	// Advertise only whether a password is set, never the password itself — the lobby
+	// browser uses this to show a lock icon. The real password lives in LobbyPassword
+	// and is checked server-side in ULab_GameSession::ApproveLogin.
+	Settings.Set(FName("bHasPassword"), !Password.IsEmpty(), EOnlineDataAdvertisementType::ViaOnlineService);
+
+	// AppID 480 (Spacewar) is Valve's shared public test app — every other dev testing
+	// Steam integration shows up in a plain lobby search. Tag ours so FindSessions can
+	// filter to only Labrynth lobbies instead of the whole internet's test sessions.
+	Settings.Set(FName("GameId"), FString(TEXT("Labrynth")), EOnlineDataAdvertisementType::ViaOnlineService);
+
 	SessionInterface->CreateSession(0, NAME_GameSession, Settings);
 }
 
@@ -90,8 +122,12 @@ void ULab_GameInstance::HandleCreateSessionComplete(FName SessionName, bool bWas
 
 	if (bWasSuccessful)
 	{
-		FString URL = PendingTravelMap + TEXT("?listen");
-		GetWorld()->ServerTravel(URL);
+		// Travel to the Lobby (not PendingTravelMap directly) so players can wait and
+		// ready up — ALab_LobbyGameMode reads PendingTravelMap to know where to travel
+		// everyone once the lobby is ready. The Lobby is already the project's default map.
+		const UGameMapsSettings* GameMapsSettings = GetDefault<UGameMapsSettings>();
+		FString URL = GameMapsSettings->GetGameDefaultMap() + TEXT("?listen");
+		GetWorld()->ServerTravel(URL, /*bAbsolute=*/true);
 	}
 	else
 	{
@@ -105,15 +141,124 @@ void ULab_GameInstance::HandleDestroySessionComplete(FName SessionName, bool bWa
 	       *SessionName.ToString(), bWasSuccessful);
 }
 
-void ULab_GameInstance::JoinGameByIP(const FString& IPAddress)
+void ULab_GameInstance::FindSessions()
 {
-	APlayerController* PC = GetFirstLocalPlayerController();
-	if (PC)
+	if (!SessionInterface.IsValid())
 	{
-		// ClientTravel connects this client to the server at the given address.
-		// TRAVEL_Absolute means the string is a full address, not relative.
-		PC->ClientTravel(IPAddress, ETravelType::TRAVEL_Absolute);
+		OnFindSessionsResult.Broadcast(false);
+		return;
 	}
+
+	const bool bUsingNullSubsystem = (IOnlineSubsystem::Get()->GetSubsystemName() == TEXT("NULL"));
+
+	SessionSearch = MakeShared<FOnlineSessionSearch>();
+	SessionSearch->MaxSearchResults = 50;
+	SessionSearch->bIsLanQuery = bUsingNullSubsystem;
+	// Required because HostGame creates sessions with bUseLobbiesIfAvailable=true —
+	// without this, Steam routes the query through the legacy server-browser API
+	// instead of ISteamMatchmaking's lobby list and silently returns zero results.
+	SessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+
+	// Only match lobbies this game itself created — see the matching Settings.Set in
+	// HostGame. Without this, AppID 480 returns every other dev's test session too.
+	SessionSearch->QuerySettings.Set(FName("GameId"), FString(TEXT("Labrynth")), EOnlineComparisonOp::Equals);
+
+	SessionInterface->FindSessions(0, SessionSearch.ToSharedRef());
+}
+
+void ULab_GameInstance::HandleFindSessionsComplete(bool bWasSuccessful)
+{
+	LobbySearchResults.Empty();
+
+	if (bWasSuccessful && SessionSearch.IsValid())
+	{
+		for (const FOnlineSessionSearchResult& Result : SessionSearch->SearchResults)
+		{
+			FLobbySearchResult Entry;
+			Entry.HostName = Result.Session.OwningUserName;
+			Entry.MaxPlayers = Result.Session.SessionSettings.NumPublicConnections;
+			Entry.CurrentPlayers = Entry.MaxPlayers - Result.Session.NumOpenPublicConnections;
+
+			bool bHasPw = false;
+			Result.Session.SessionSettings.Get(FName("bHasPassword"), bHasPw);
+			Entry.bHasPassword = bHasPw;
+
+			LobbySearchResults.Add(Entry);
+		}
+	}
+
+	OnFindSessionsResult.Broadcast(bWasSuccessful);
+}
+
+void ULab_GameInstance::JoinSessionAtIndex(int32 Index, const FString& EnteredPassword)
+{
+	if (!SessionInterface.IsValid() || !SessionSearch.IsValid() ||
+	    !SessionSearch->SearchResults.IsValidIndex(Index))
+	{
+		OnJoinSessionResult.Broadcast(false);
+		return;
+	}
+
+	PendingJoinPassword = EnteredPassword;
+	SessionInterface->JoinSession(0, NAME_GameSession, SessionSearch->SearchResults[Index]);
+}
+
+void ULab_GameInstance::HandleJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
+{
+	if (Result != EOnJoinSessionCompleteResult::Success)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ULab_GameInstance: JoinSession failed (result=%d)."),
+		       static_cast<int32>(Result));
+		OnJoinSessionResult.Broadcast(false);
+		return;
+	}
+
+	FString ConnectString;
+	if (!SessionInterface->GetResolvedConnectString(SessionName, ConnectString))
+	{
+		OnJoinSessionResult.Broadcast(false);
+		return;
+	}
+
+	// FURL splits on '?' for every option, so the password needs encoding in case it
+	// contains one — ULab_GameSession::ApproveLogin decodes it back on the server side.
+	if (!PendingJoinPassword.IsEmpty())
+	{
+		ConnectString += TEXT("?Password=") + FGenericPlatformHttp::UrlEncode(PendingJoinPassword);
+	}
+	PendingJoinPassword.Empty();
+
+	OnJoinSessionResult.Broadcast(true);
+
+	if (APlayerController* PC = GetFirstLocalPlayerController())
+	{
+		PC->ClientTravel(ConnectString, ETravelType::TRAVEL_Absolute);
+	}
+}
+
+void ULab_GameInstance::ShowInviteUI()
+{
+	IOnlineSubsystem* OSS = IOnlineSubsystem::Get();
+	if (!OSS) return;
+
+	IOnlineExternalUIPtr ExternalUI = OSS->GetExternalUIInterface();
+	if (ExternalUI.IsValid())
+	{
+		ExternalUI->ShowInviteUI(0, NAME_GameSession);
+	}
+}
+
+void ULab_GameInstance::HandleSessionUserInviteAccepted(const bool bWasSuccessful, const int32 ControllerId,
+                                                          FUniqueNetIdPtr UserId,
+                                                          const FOnlineSessionSearchResult& InviteResult)
+{
+	// An invite from a friend already vouches for you — skip the password prompt.
+	// Also fires on a cold launch via Steam's "Join Game" since OSS Steam starts
+	// polling Steam callbacks as soon as it initializes, before Init() runs.
+	if (!bWasSuccessful || !SessionInterface.IsValid() || !InviteResult.IsValid()) return;
+
+	PendingJoinPassword.Empty();
+	SessionInterface->JoinSession(ControllerId, NAME_GameSession, InviteResult);
 }
 
 void ULab_GameInstance::DestroyCurrentSession()
