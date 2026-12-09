@@ -1,35 +1,137 @@
-  8% - Building target Labrynth_ProjectEditor
- 10% - The build tool starting
- 14% - The Build process is starting using the MSBuild toolchain
- 14% - C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\amd64\msbuild.exe -t:Build "-p:_UProjectNMakeBuildCommandLine=\"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat\" Labrynth_ProjectEditor Win64 Development -Project=\"C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject\" -WaitMutex -architecture=x64 -Progress -FromMsBuild" "-p:_UProjectNMakeOutput=C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" -p:Platform=x64 -p:Configuration=Development "-p:SolutionDir=C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\\" "C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj"
- 14% - MSBuild version 18.8.2+ce25c0108 for .NET Framework
- 14% - Build started 12/9/2026 2:06:04 PM.
- 14% - Project "C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj" on node 1 (Build target(s)).
- 14% - Build:
- 14% -   "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" Labrynth_ProjectEditor Win64 Development -Project="C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject" -WaitMutex -architecture=x64 -Progress -FromMsBuild
- 14% -   Using bundled DotNet SDK version: 10.0 win-x64
- 14% -   Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" Labrynth_ProjectEditor Win64 Development -Project="C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject" -WaitMutex -architecture=x64 -Progress -FromMsBuild
- 14% -   Log file: C:\Users\cjhobbs\AppData\Local\UnrealBuildTool\Log.txt
- 14% -   Determining max actions to execute in parallel (12 physical cores, 24 logical cores)
- 14% -     Executing up to 12 processes, one per physical core
- 14% -   Using 'git status' to determine working set for adaptive non-unity build (C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project).
- 14% -   UbaServer - Listening on 0.0.0.0:1345
- 14% - Generating code...
- 16% - Generating code...
- 17% - Generating code...
- 17% -   Unable to build while Live Coding is active. Exit the editor and game, or press Ctrl+Alt+F11 if iterating on code in the editor or game
- 17% -   
- 17% -   Result: Failed (OtherCompilationError)
- 17% -   Total execution time: 0.93 seconds
- 17% -   Trace written to file C:\Users\cjhobbs\AppData\Local\UnrealBuildTool\Trace.uba with size 2.5kb
-C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.MakeFile.Targets(44,5): error MSB3073: The command ""C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" Labrynth_ProjectEditor Win64 Development -Project="C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject" -WaitMutex -architecture=x64 -Progress -FromMsBuild" exited with code 6. [C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj]
- 17% - Done Building Project "C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj" (Build target(s)) -- FAILED.
- 17% - Build FAILED.
- 17% - "C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj" (Build target) (1) ->
- 17% - (Build target) -> 
-C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.MakeFile.Targets(44,5): error MSB3073: The command ""C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" Labrynth_ProjectEditor Win64 Development -Project="C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject" -WaitMutex -architecture=x64 -Progress -FromMsBuild" exited with code 6. [C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Intermediate\ProjectFiles\VisualStudio\Labrynth_ProjectEditor.proj]
- 17% -     0 Warning(s)
- 17% -     1 Error(s)
- 17% - Time Elapsed 00:00:01.25
- 86% - UbtUnknownException: An unknown Unreal Build Tool error occurred.
-* External build finished with result: Failed.
+  0% - Scanning Blueprints from C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Labrynth_Project.uproject.
+ 10% - Parsing asset files...
+ 10% - Content/BP_NPC.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\BP_NPC.uasset | Pos:917748 Length:2144 (42805.4% done)
+ 37% - Content/Characters/MonsterNPC/BP_NPC.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\MonsterNPC\BP_NPC.uasset | Pos:23396858 Length:149185 (15683.1% done)
+ 37% - Content/Characters/MonsterNPC/BP_NPC2.uasset - Array length (1123003821) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\MonsterNPC\BP_NPC2.uasset | Pos:493 Length:100775 (0.5% done)
+ 37% - Content/Characters/MonsterNPC/BP_NPC3.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\MonsterNPC\BP_NPC3.uasset | Pos:22413819 Length:117048 (19149.3% done)
+ 40% - Content/Characters/SWATguy/ABP_SWAT.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\SWATguy\ABP_SWAT.uasset | Pos:29950397 Length:199193 (15035.9% done)
+ 41% - Content/Characters/SWATguy/BS_SWAT.uasset - Array length (674403498) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\SWATguy\BS_SWAT.uasset | Pos:310 Length:7956 (3.9% done)
+ 41% - Content/Characters/SWATguy/Jump.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\SWATguy\Jump.uasset | Pos:11338189 Length:576907 (1965.3% done)
+ 42% - Content/Characters/SWATguy/Walking.uasset - Array length (995690901) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Characters\SWATguy\Walking.uasset | Pos:450 Length:400122 (0.1% done)
+ 49% - Content/Input/IMC_Default.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Input\IMC_Default.uasset | Pos:105766565 Length:8633 (1225142.7% done)
+ 50% - Content/Input/Actions/IA_Tag.uasset - Array length (1840480914) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Input\Actions\IA_Tag.uasset | Pos:244 Length:1145 (21.3% done)
+ 50% - Content/LevelPrototyping/Interactable/Door/BP_DoorFrame.uasset - Array length (2011930008) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Interactable\Door\BP_DoorFrame.uasset | Pos:511 Length:448616 (0.1% done)
+ 52% - Content/LevelPrototyping/Interactable/JumpPad/BP_JumpPad.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Interactable\JumpPad\BP_JumpPad.uasset | Pos:1279385348 Length:92487 (1383313.7% done)
+ 58% - Content/LevelPrototyping/Niagara_Demo/BP_SnowSystem.uasset - Array length (2108624793) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Niagara_Demo\BP_SnowSystem.uasset | Pos:487 Length:46592 (1.0% done)
+ 58% - Content/LevelPrototyping/Niagara_Demo/BP_Sparks.uasset - Array length (793792943) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Niagara_Demo\BP_Sparks.uasset | Pos:463 Length:25048 (1.8% done)
+ 58% - Content/LevelPrototyping/Niagara_Demo/Burst.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Niagara_Demo\Burst.uasset | Pos:40698289 Length:140726 (28920.2% done)
+ 58% - Content/LevelPrototyping/Niagara_Demo/Snow.uasset - Array length (1651402890) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Niagara_Demo\Snow.uasset | Pos:438 Length:573836 (0.1% done)
+ 58% - Content/LevelPrototyping/Niagara_Demo/Snow_2.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\LevelPrototyping\Niagara_Demo\Snow_2.uasset | Pos:64946590 Length:380180 (17083.1% done)
+ 59% - Content/Materials/Bricks058_2K-JPG/Bricks058_2K-JPG_Color_Mat.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks058_2K-JPG\Bricks058_2K-JPG_Color_Mat.uasset | Pos:6554051 Length:14496 (45212.8% done)
+ 61% - Content/Materials/Bricks076A_2K-JPG/Bricks076A.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A.uasset | Pos:3539280 Length:415996 (850.8% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_AmbientOcclusion.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_AmbientOcclusion.uasset | Pos:3539304 Length:2768386 (127.8% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Color.uasset - Array length (862151601) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Color.uasset | Pos:335 Length:5712078 (0.0% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Color_jpg.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Color_jpg.uasset | Pos:1775979819 Length:8998202 (19737.1% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Displacement.uasset - Array length (1403811509) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Displacement.uasset | Pos:342 Length:1343095 (0.0% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Displacement_jpg.uasset - Array length (1894716337) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Displacement_jpg.uasset | Pos:346 Length:1811049 (0.0% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_NormalDX.uasset - Array length (2070819763) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_NormalDX.uasset | Pos:338 Length:8501777 (0.0% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_NormalGL.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_NormalGL.uasset | Pos:893996742 Length:8505771 (10510.5% done)
+ 62% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_NormalGL_jpg.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_NormalGL_jpg.uasset | Pos:930699806 Length:11086911 (8394.6% done)
+ 63% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Roughness.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Roughness.uasset | Pos:3539297 Length:2105631 (168.1% done)
+ 63% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K-JPG_Roughness_jpg.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K-JPG_Roughness_jpg.uasset | Pos:1209476447 Length:2374127 (50944.1% done)
+ 63% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_2K_JPG.uasset - Array length (965198747) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_2K_JPG.uasset | Pos:449 Length:71014 (0.6% done)
+ 63% - Content/Materials/Bricks076A_2K-JPG/Bricks076A_Mat.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\Bricks076A_2K-JPG\Bricks076A_Mat.uasset | Pos:6488484 Length:15023 (43190.3% done)
+ 65% - Content/Materials/PavingStones070_2K-JPG/Floor_inst.uasset - Array length (424369589) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\Floor_inst.uasset | Pos:387 Length:20756 (1.9% done)
+ 65% - Content/Materials/PavingStones070_2K-JPG/PavingStones070.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070.uasset | Pos:3539290 Length:461908 (766.2% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_AmbientOcclusion.uasset - Array length (649780156) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_AmbientOcclusion.uasset | Pos:356 Length:1419865 (0.0% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Color.uasset - Array length (1425687699) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Color.uasset | Pos:345 Length:7008743 (0.0% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Color_jpg.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Color_jpg.uasset | Pos:957110455 Length:10517325 (9100.3% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Displacement.uasset - Array length (1063499421) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Displacement.uasset | Pos:352 Length:1487317 (0.0% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Displacement_jpg.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Displacement_jpg.uasset | Pos:3604850 Length:1961593 (183.8% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_NormalDX.uasset - Unsupported FString length '1463693587'
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_NormalGL.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_NormalGL.uasset | Pos:985111902 Length:8630236 (11414.7% done)
+ 66% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_NormalGL_jpg.uasset - Array length (2051304103) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_NormalGL_jpg.uasset | Pos:352 Length:11091125 (0.0% done)
+ 67% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Roughness.uasset - Array length (1463095722) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Roughness.uasset | Pos:349 Length:2535672 (0.0% done)
+ 67% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K-JPG_Roughness_jpg.uasset - Array length (781914771) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K-JPG_Roughness_jpg.uasset | Pos:353 Length:2796619 (0.0% done)
+ 67% - Content/Materials/PavingStones070_2K-JPG/PavingStones070_2K_JPG.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\PavingStones070_2K-JPG\PavingStones070_2K_JPG.uasset | Pos:15991257 Length:70095 (22813.7% done)
+ 68% - Content/Materials/wall-sconce/textures/Wall_Sconce_BaseColor_4k_Mat.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\Materials\wall-sconce\textures\Wall_Sconce_BaseColor_4k_Mat.uasset | Pos:6095305 Length:11091 (54957.2% done)
+ 69% - Content/MonsterNPC/ABP_MONSTER.uasset - Array length (651628934) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MonsterNPC\ABP_MONSTER.uasset | Pos:406 Length:77247 (0.5% done)
+ 72% - Content/MonsterNPC/AI/MonsterBlendSpace.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MonsterNPC\AI\MonsterBlendSpace.uasset | Pos:3014965 Length:8356 (36081.4% done)
+ 73% - Content/MultiplayerStuff/BP_Lab_GameInstance.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_Lab_GameInstance.uasset | Pos:3473802 Length:6344 (54757.3% done)
+ 73% - Content/MultiplayerStuff/BP_Lab_GameMode.uasset - Array length (423507080) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_Lab_GameMode.uasset | Pos:456 Length:22189 (2.1% done)
+ 73% - Content/MultiplayerStuff/BP_Lab_HUD.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_Lab_HUD.uasset | Pos:367179351 Length:23330 (1573850.6% done)
+ 73% - Content/MultiplayerStuff/BP_Lab_PlayerController.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_Lab_PlayerController.uasset | Pos:6881738 Length:20093 (34249.4% done)
+ 74% - Content/MultiplayerStuff/BP_MonsterCharacter.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_MonsterCharacter.uasset | Pos:10748418 Length:38729 (27752.9% done)
+ 74% - Content/MultiplayerStuff/BP_SurvivorCharacter.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_SurvivorCharacter.uasset | Pos:765312549 Length:37600 (2035405.7% done)
+ 74% - Content/MultiplayerStuff/BP_Teleporter.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\BP_Teleporter.uasset | Pos:9699816 Length:34857 (27827.5% done)
+ 74% - Content/MultiplayerStuff/WBP_HUD.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\WBP_HUD.uasset | Pos:5767570 Length:19695 (29284.4% done)
+ 74% - Content/MultiplayerStuff/WBP_Menu.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\MultiplayerStuff\WBP_Menu.uasset | Pos:6685075 Length:23306 (28683.9% done)
+ 75% - Content/TopDown/MI_Colorway.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\TopDown\MI_Colorway.uasset | Pos:3539321 Length:9469 (37378.0% done)
+ 75% - Content/TopDown/Blueprints/BP_TopDownCharacter.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\TopDown\Blueprints\BP_TopDownCharacter.uasset | Pos:16581124 Length:64419 (25739.5% done)
+ 77% - Content/TopDown/Cursor/MI_Cursor_Red.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\TopDown\Cursor\MI_Cursor_Red.uasset | Pos:4587906 Length:8520 (53848.7% done)
+ 77% - Content/TopDown/Cursor/M_Cursor.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\TopDown\Cursor\M_Cursor.uasset | Pos:11141541 Length:16651 (66912.1% done)
+ 81% - Content/__ExternalObjects__/MultiplayerStuff/Covering/2/8G/Y5DIT6TQIIKSNOACPARMBX.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\Covering\2\8G\Y5DIT6TQIIKSNOACPARMBX.uasset | Pos:1179959 Length:1825 (64655.3% done)
+ 82% - Content/__ExternalObjects__/MultiplayerStuff/Covering/5/RE/G87PM0QWRN2M9VKKTLQYKN.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\Covering\5\RE\G87PM0QWRN2M9VKKTLQYKN.uasset | Pos:1245495 Length:1907 (65311.7% done)
+ 82% - Content/__ExternalObjects__/MultiplayerStuff/Covering/9/3C/RDJ3T4SADMKJBUN7ZP9BRZ.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\Covering\9\3C\RDJ3T4SADMKJBUN7ZP9BRZ.uasset | Pos:1179959 Length:1829 (64513.9% done)
+ 82% - Content/__ExternalObjects__/MultiplayerStuff/lvl1/4/0U/58RSJHTEE53PHVS54JRI04.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\lvl1\4\0U\58RSJHTEE53PHVS54JRI04.uasset | Pos:1245491 Length:1883 (66144.0% done)
+ 82% - Content/__ExternalObjects__/MultiplayerStuff/lvl1/5/D8/FI3ZYQTUP3971L123P0GGW.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\lvl1\5\D8\FI3ZYQTUP3971L123P0GGW.uasset | Pos:1179955 Length:1801 (65516.7% done)
+ 82% - Content/__ExternalObjects__/MultiplayerStuff/lvl1/A/X2/DZFA9K0QL7NUOHVRYODW9X.uasset - Unexpected EOF
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\MultiplayerStuff\lvl1\A\X2\DZFA9K0QL7NUOHVRYODW9X.uasset | Pos:1179955 Length:1805 (65371.5% done)
+ 85% - Content/__ExternalObjects__/TopDown/Lvl_TopDown/3/Z9/K1S0C0R6AIPAQ2GXZBKV7Y.uasset - Array length (336274363) * element size (8) would overflow
+FAssetArchive Info: C:\Users\cjhobbs\Documents\GitHub\Labrynth_Project\Content\__ExternalObjects__\TopDown\Lvl_TopDown\3\Z9\K1S0C0R6AIPAQ2GXZBKV7Y.uasset | Pos:291 Length:1819 (16.0% done)
+ 90% - Resolving blueprint classes
+100% - Parsing Blueprints - Done. Assets = 376, Cache Hits = 0, New Blueprints = 308, Failed Assets = 68.
