@@ -1,0 +1,86 @@
+Steam Multiplayer Implementation — File & Blueprint Reference
+================================================================
+Branch: steam-multiplayer-integration
+
+This lists the files/blueprints to show when walking through the Steam
+multiplayer implementation, grouped by what each one demonstrates.
+
+
+CORE SESSION LOGIC (C++)
+-------------------------
+Source/Labrynth_Project/Lab_GameInstance.h
+Source/Labrynth_Project/Lab_GameInstance.cpp
+    The heart of it.
+      - HostGame()          creates the Steam session
+      - FindSessions()      searches for open lobbies
+      - JoinSessionAtIndex()  joins a lobby from the search results
+      - ShowInviteUI()      opens Steam's friend-invite overlay
+    Delegates the menu listens to:
+      - OnHostSessionResult
+      - OnFindSessionsResult
+      - OnJoinSessionResult
+
+Source/Labrynth_Project/Lab_GameSession.h
+Source/Labrynth_Project/Lab_GameSession.cpp
+    Server-side lobby password enforcement (ApproveLogin) — checked on
+    top of whatever password was set when hosting.
+
+Source/Labrynth_Project/Lab_GameMode.cpp  (constructor)
+    Wires GameSessionClass = ALab_GameSession::StaticClass(), which is
+    what actually activates the password check above.
+
+
+MENU UI (C++, built in Slate — no Blueprint graph wiring needed)
+-------------------------------------------------------------------
+Source/Labrynth_Project/Lab_MenuWidget.h
+Source/Labrynth_Project/Lab_MenuWidget.cpp
+    The whole host/join menu: password field, Invite Friends button,
+    lobby browser list, Join Selected, plus the older direct-IP Quick
+    Connect section.
+    Glue between GameInstance and UI:
+      - BindGameInstanceDelegates()
+      - HandleHostResult()
+      - HandleFindSessionsResult()
+      - HandleJoinSessionResult()
+
+
+PLUGIN / CONFIG (not code, but worth showing)
+-----------------------------------------------
+Labrynth_Project.uproject
+    OnlineSubsystemSteam and SteamSockets plugins enabled.
+
+Config/DefaultEngine.ini
+    [OnlineSubsystem] / [OnlineSubsystemSteam] sections configuring
+    Steam as the active online subsystem.
+
+steam_appid.txt
+    AppID 480 (Valve's "Spacewar" test app) — needed for local dev
+    testing outside a Steam-launched context.
+
+
+BLUEPRINTS (Content/MultiplayerStuff/)
+-----------------------------------------
+WBP_Menu
+    Blueprint child of Lab_MenuWidget — what's actually placed in the
+    Lobby level. Worth showing that it's nearly empty (no event graph),
+    since all logic lives in the C++ parent class.
+
+BP_Lab_GameInstance
+    Child of Lab_GameInstance; set as the project's Game Instance class
+    (Project Settings -> Maps & Modes, if you want to show that wiring).
+
+BP_Lab_GameMode
+    Child of Lab_GameMode, where SurvivorPawnClass / MonsterPawnClass /
+    HUDClass get assigned.
+
+Content/MultiplayerStuff/Lobby.umap
+    The level where WBP_Menu lives — hosting/joining happens here
+    before seamless-traveling into the maze map.
+
+
+SUGGESTED DEMO ORDER (short version)
+---------------------------------------
+1. Lab_GameInstance.cpp — HostGame / FindSessions / JoinSessionAtIndex
+   (the actual Steamworks calls)
+2. WBP_Menu running in-editor — tie the code to what the player sees
+3. Lab_GameSession.cpp — the password check, if time allows
