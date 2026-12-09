@@ -63,13 +63,13 @@ void ALab_GameMode::HandleSeamlessTravelPlayer(AController*& C)
 
 	if (ConnectedPlayerCount < N)
 	{
-		SpawnAndPossess(NewPlayer, SurvivorPawnClass,
+		SpawnAndPossess(PC, SurvivorPawnClass,
 		                FindSpawnTransform(SurvivorSpawnTag, ConnectedPlayerCount - 1),
 		                EPlayerRole::Survivor);
 	}
 	else if (ConnectedPlayerCount == N)
 	{
-		SpawnAndPossess(NewPlayer, MonsterPawnClass,
+		SpawnAndPossess(PC, MonsterPawnClass,
 		                FindSpawnTransform(MonsterSpawnTag, 0), EPlayerRole::Monster);
 
 		if (ALab_GameState* GS = GetGameState<ALab_GameState>())
