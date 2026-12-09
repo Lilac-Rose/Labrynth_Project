@@ -6,6 +6,8 @@
 #include "Lab_GameInstance.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHostResult, bool, bWasSuccessful);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFindSessionsResult, bool, bWasSuccessful);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnJoinSessionResult, bool, bWasSuccessful);
 
 USTRUCT(BlueprintType)
 struct FKnownHost
@@ -17,6 +19,26 @@ struct FKnownHost
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	FString IP;
+};
+
+// One entry in the lobby browser list, built from an FOnlineSessionSearchResult.
+// Kept as a plain Blueprint-friendly struct so WBP_Menu doesn't need to touch OSS types directly.
+USTRUCT(BlueprintType)
+struct FLobbySearchResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	FString HostName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	int32 CurrentPlayers = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	int32 MaxPlayers = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	bool bHasPassword = false;
 };
 
 /**
@@ -50,21 +72,60 @@ public:
 	// Creates an Online Subsystem session then server-travels to TravelMapPath with ?listen.
 	// TravelMapPath example: "/Game/MultiplayerStuff/MazeLevel"
 	// MaxPlayers should match MaxPlayers in DefaultGame.ini (currently 3).
+	// Password is optional; leave empty for a public lobby. The real password is never
+	// put in session settings — only a non-secret "has a password" flag is advertised.
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void HostGame(const FString& TravelMapPath, int32 MaxPlayers = 3);
+	void HostGame(const FString& TravelMapPath, int32 MaxPlayers = 3, const FString& Password = TEXT(""));
 
 	// Fired when the session is created (bWasSuccessful = true) or fails (false).
 	// Bind to this in WBP_Menu to show an error message on failure.
 	UPROPERTY(BlueprintAssignable, Category = "Multiplayer")
 	FOnHostResult OnHostSessionResult;
 
+	// The password set by HostGame, kept here so it survives ServerTravel the same
+	// way LocalUsername does. Read by ULab_GameSession::ApproveLogin to validate joiners.
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	FString LobbyPassword;
+
+	// The maze map chosen at HostGame time. HostGame itself travels to the Lobby map
+	// (not this one) so players can wait and ready up; ALab_LobbyGameMode reads this
+	// to know where to travel everyone once the lobby is ready.
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	FString PendingTravelMap;
+
+	// Set by ALab_LobbyGameMode right before the Lobby->maze travel, to however many
+	// players were connected at that moment. ALab_GameMode compares against this to
+	// know when every player who readied up has actually arrived via seamless travel.
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	int32 ExpectedPlayerCount = 0;
+
 	// ── Join ─────────────────────────────────────────────────────────────────
 
-	// Connects to the host at IPAddress on port 7777.
-	// IPAddress should be a plain IPv4 string: "192.168.1.42" or "203.0.113.77"
-	// The engine appends the port automatically.
+	// Searches for open lobbies. Results land in LobbySearchResults; OnFindSessionsResult
+	// fires when the search completes (bWasSuccessful = false on error, not "zero results").
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void JoinGameByIP(const FString& IPAddress);
+	void FindSessions();
+
+	UPROPERTY(BlueprintAssignable, Category = "Multiplayer")
+	FOnFindSessionsResult OnFindSessionsResult;
+
+	// Populated after FindSessions completes. Read this in WBP_Menu to build the lobby list.
+	UPROPERTY(BlueprintReadOnly, Category = "Multiplayer")
+	TArray<FLobbySearchResult> LobbySearchResults;
+
+	// Joins the lobby at Index (matching LobbySearchResults/the last FindSessions call).
+	// EnteredPassword is ignored by the server if that lobby wasn't hosted with one.
+	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	void JoinSessionAtIndex(int32 Index, const FString& EnteredPassword = TEXT(""));
+
+	// Fired when JoinSessionAtIndex (or an accepted Steam invite) resolves.
+	// bWasSuccessful = false covers a full lobby, a bad password, or a network failure.
+	UPROPERTY(BlueprintAssignable, Category = "Multiplayer")
+	FOnJoinSessionResult OnJoinSessionResult;
+
+	// Opens Steam's friend-invite overlay for the current session. Call after HostGame succeeds.
+	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	void ShowInviteUI();
 
 	// ── Utilities ────────────────────────────────────────────────────────────
 
@@ -114,11 +175,24 @@ public:
 
 private:
 	IOnlineSessionPtr SessionInterface;
-	FString PendingTravelMap;
+
+	// Kept alive between FindSessions() and HandleFindSessionsComplete() — OSS needs the
+	// same TSharedRef used to start the search to still be valid when results come back.
+	TSharedPtr<FOnlineSessionSearch> SessionSearch;
+
+	// Password typed into the Join box, consumed the moment HandleJoinSessionComplete fires.
+	FString PendingJoinPassword;
 
 	FDelegateHandle OnCreateSessionHandle;
 	FDelegateHandle OnDestroySessionHandle;
+	FDelegateHandle OnFindSessionsHandle;
+	FDelegateHandle OnJoinSessionHandle;
+	FDelegateHandle OnInviteAcceptedHandle;
 
 	void HandleCreateSessionComplete(FName SessionName, bool bWasSuccessful);
 	void HandleDestroySessionComplete(FName SessionName, bool bWasSuccessful);
+	void HandleFindSessionsComplete(bool bWasSuccessful);
+	void HandleJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
+	void HandleSessionUserInviteAccepted(const bool bWasSuccessful, const int32 ControllerId,
+	                                     FUniqueNetIdPtr UserId, const FOnlineSessionSearchResult& InviteResult);
 };

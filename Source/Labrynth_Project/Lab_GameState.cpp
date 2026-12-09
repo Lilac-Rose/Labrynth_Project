@@ -97,7 +97,7 @@ void ALab_GameState::OnRep_ConnectedPlayerCount()
 void ALab_GameState::OnRep_CaughtSurvivorCount()
 {
 	// GameMode handles win condition. This RepNotify is a hook for Blueprint
-	// if you want to play an animation or sound on all clients when a survivor is caught.
+	// if I want to play an animation or sound on all clients when a survivor is caught.
 }
 
 void ALab_GameState::OnRep_ReadyPlayerCount()

@@ -11,13 +11,15 @@
  * Only exists on the server. Never runs on clients.
  *
  * Round rotation overview:
- *   - Three players each take one turn as monster.
- *   - Monster order by join index: {2, 0, 1} (3rd joined first, then 1st, then 2nd).
+ *   - Players arrive here via seamless travel from the Lobby (ALab_LobbyGameMode), not
+ *     as fresh connections — see HandleSeamlessTravelPlayer, not PostLogin.
+ *   - Every connected player (N) takes one turn as monster across N rounds. The order
+ *     is shuffled once all N expected players have arrived (BeginFirstRound), not fixed.
  *   - When all survivors are caught the round ends: timer pauses, result is recorded,
  *     a 3-second countdown fires, then the next round begins (or results are shown).
  *
  * Spawn point tags (set on Player Start actors in the level):
- *   - SurvivorSpawn (needs 2 actors)
+ *   - SurvivorSpawn (reused/cycled if there are more survivors than tagged points)
  *   - MonsterSpawn  (needs 1 actor)
  *
  * Create BP_Lab_GameMode as a Blueprint child and set:
@@ -35,6 +37,12 @@ public:
 
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual void Logout(AController* Exiting) override;
+
+	// Fires for every player arriving via seamless travel from the Lobby (the normal
+	// path here — direct new connections to this level shouldn't happen since
+	// bAllowJoinInProgress=false on the session). Spawns the arrival as a Survivor;
+	// BeginFirstRound reassigns one player to Monster once everyone has arrived.
+	virtual void HandleSeamlessTravelPlayer(AController*& C) override;
 
 	// Call this from the monster character's overlap/hit logic when it tags a survivor.
 	// Pass the PlayerController of the survivor who was caught.
@@ -91,7 +99,7 @@ protected:
 	virtual void OnAllRoundsComplete_Implementation();
 
 private:
-	// All connected controllers in join order (index 0 = first to join).
+	// All connected controllers, in the order they arrived via seamless travel.
 	TArray<APlayerController*> AllPlayers;
 
 	int32 ConnectedPlayerCount = 0;
@@ -104,9 +112,20 @@ private:
 	// How many players have readied up this round (server-only counter).
 	int32 ReadyPlayerCount = 0;
 
+	// Shuffled once in BeginFirstRound: MonsterOrder[i] is the AllPlayers index who is
+	// Monster for round i. Replaces the old fixed 3-player {2,0,1} rotation.
+	TArray<int32> MonsterOrder;
+
+	// AllPlayers.Num() once BeginFirstRound runs — i.e. total rounds this match plays.
+	int32 TotalRounds = 0;
+
 	FTimerHandle RoundTransitionHandle;
 
 	// ── Round management ──────────────────────────────────────────────────────
+
+	// Runs once, when AllPlayers.Num() reaches GameInstance->ExpectedPlayerCount:
+	// builds the shuffled monster rotation and spawns everyone into round 1.
+	void BeginFirstRound();
 
 	// Transitions from WaitingToStart → InProgress when all players are ready.
 	void StartCurrentRound();

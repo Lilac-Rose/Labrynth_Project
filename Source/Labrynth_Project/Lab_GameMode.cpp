@@ -1,14 +1,11 @@
 #include "Lab_GameMode.h"
 #include "Lab_GameState.h"
 #include "Lab_PlayerState.h"
+#include "Lab_GameSession.h"
+#include "Lab_GameInstance.h"
 #include "Lab_HUD.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-
-// Monster rotation order by AllPlayers index.
-// Round 1: player[2] (3rd to join), Round 2: player[0], Round 3: player[1].
-static const int32 MonsterOrder[3] = { 2, 0, 1 };
-static constexpr int32 TotalRounds = 3;
 
 ALab_GameMode::ALab_GameMode()
 {
@@ -17,6 +14,7 @@ ALab_GameMode::ALab_GameMode()
 	GameStateClass   = ALab_GameState::StaticClass();
 	PlayerStateClass = ALab_PlayerState::StaticClass();
 	HUDClass         = ALab_HUD::StaticClass();
+	GameSessionClass = ALab_GameSession::StaticClass();
 
 	bUseSeamlessTravel = true;
 }
@@ -29,39 +27,67 @@ void ALab_GameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
 
+	// Players should always arrive here via seamless travel from the Lobby (see
+	// HandleSeamlessTravelPlayer) — bAllowJoinInProgress=false on the session means a
+	// fresh direct connection to this level shouldn't be possible in normal play.
+	UE_LOG(LogGameMode, Warning,
+	       TEXT("ALab_GameMode::PostLogin: unexpected direct connection (player didn't "
+	            "arrive via Lobby seamless travel). No pawn spawned for %s."),
+	       *NewPlayer->GetName());
+}
+
+void ALab_GameMode::HandleSeamlessTravelPlayer(AController*& C)
+{
+	Super::HandleSeamlessTravelPlayer(C);
+
+	APlayerController* PC = Cast<APlayerController>(C);
+	if (!PC) return;
+
 	++ConnectedPlayerCount;
-	AllPlayers.Add(NewPlayer);
+	AllPlayers.Add(PC);
 
 	if (ALab_GameState* GS = GetGameState<ALab_GameState>())
 	{
 		GS->SetConnectedPlayerCount(ConnectedPlayerCount);
 	}
 
-	switch (ConnectedPlayerCount)
+	// Spawn as Survivor by default; BeginFirstRound reassigns one player to Monster
+	// once everyone expected has actually arrived.
+	SpawnAndPossess(PC, SurvivorPawnClass,
+	                FindSpawnTransform(SurvivorSpawnTag, ConnectedPlayerCount - 1), EPlayerRole::Survivor);
+
+	ULab_GameInstance* GI = GetGameInstance<ULab_GameInstance>();
+	if (GI && ConnectedPlayerCount == GI->ExpectedPlayerCount)
 	{
-		case 1:
-			SpawnAndPossess(NewPlayer, SurvivorPawnClass,
-			                FindSpawnTransform(SurvivorSpawnTag, 0), EPlayerRole::Survivor);
-			break;
-		case 2:
-			SpawnAndPossess(NewPlayer, SurvivorPawnClass,
-			                FindSpawnTransform(SurvivorSpawnTag, 1), EPlayerRole::Survivor);
-			break;
-		case 3:
-			SpawnAndPossess(NewPlayer, MonsterPawnClass,
-			                FindSpawnTransform(MonsterSpawnTag, 0), EPlayerRole::Monster);
-			// All three players connected — wait for everyone to ready up before starting
-			if (ALab_GameState* GS = GetGameState<ALab_GameState>())
-			{
-				GS->ResetForNewRound(1);
-				GS->SetGamePhase(EGamePhase::WaitingToStart);
-			}
-			break;
-		default:
-			UE_LOG(LogGameMode, Warning,
-			       TEXT("ALab_GameMode: More than 3 players connected (player %d). No pawn spawned."),
-			       ConnectedPlayerCount);
-			break;
+		BeginFirstRound();
+	}
+}
+
+void ALab_GameMode::BeginFirstRound()
+{
+	TotalRounds = AllPlayers.Num();
+	TotalSurvivors = AllPlayers.Num() - 1;
+
+	// Fisher-Yates shuffle of [0, AllPlayers.Num()) — MonsterOrder[i] is who's Monster
+	// for round i. Replaces the old fixed 3-player {2,0,1} rotation.
+	MonsterOrder.Reset(AllPlayers.Num());
+	for (int32 i = 0; i < AllPlayers.Num(); ++i)
+	{
+		MonsterOrder.Add(i);
+	}
+	for (int32 i = MonsterOrder.Num() - 1; i > 0; --i)
+	{
+		const int32 j = FMath::RandRange(0, i);
+		MonsterOrder.Swap(i, j);
+	}
+
+	CurrentRoundIdx = 0;
+	RespawnAllPlayers(MonsterOrder[0]);
+
+	if (ALab_GameState* GS = GetGameState<ALab_GameState>())
+	{
+		GS->ResetForNewRound(1);
+		GS->SetGamePhase(EGamePhase::WaitingToStart);
 	}
 }
 
@@ -297,24 +323,38 @@ void ALab_GameMode::OnAllRoundsComplete_Implementation()
 
 FTransform ALab_GameMode::FindSpawnTransform(FName Tag, int32 Index) const
 {
-	int32 Found = 0;
+	TArray<FTransform> Found;
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		if (It->ActorHasTag(Tag))
 		{
-			if (Found == Index)
-			{
-				return It->GetActorTransform();
-			}
-			++Found;
+			Found.Add(It->GetActorTransform());
 		}
 	}
 
-	UE_LOG(LogGameMode, Warning,
-	       TEXT("ALab_GameMode: No actor with tag '%s' at index %d found in the level."),
-	       *Tag.ToString(), Index);
+	if (Found.IsEmpty())
+	{
+		UE_LOG(LogGameMode, Warning,
+		       TEXT("ALab_GameMode: No actor with tag '%s' found in the level."), *Tag.ToString());
+		return FTransform::Identity;
+	}
 
-	return FTransform::Identity;
+	// Wrap around and reuse points if Index exceeds how many are actually tagged —
+	// e.g. 4 survivors sharing the 2 tagged SurvivorSpawn points.
+	const int32 WrappedIndex = Index % Found.Num();
+	const int32 Lap = Index / Found.Num();
+
+	FTransform Transform = Found[WrappedIndex];
+	if (Lap > 0)
+	{
+		// Fan players sharing a spawn point out around it instead of stacking exactly
+		// on top of each other. 60 degrees per lap gives 6 distinct directions.
+		constexpr float OffsetRadius = 150.f;
+		const FVector Offset = FVector(OffsetRadius, 0.f, 0.f).RotateAngleAxis(60.f * Lap, FVector::UpVector);
+		Transform.AddToTranslation(Offset);
+	}
+
+	return Transform;
 }
 
 void ALab_GameMode::SpawnAndPossess(APlayerController* PC, TSubclassOf<APawn> PawnClass,

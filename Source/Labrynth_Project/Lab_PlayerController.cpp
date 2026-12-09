@@ -2,6 +2,7 @@
 #include "Lab_PlayerState.h"
 #include "Lab_GameState.h"
 #include "Lab_GameMode.h"
+#include "Lab_LobbyGameMode.h"
 #include "Lab_GameInstance.h"
 #include "Components/InputComponent.h"
 
@@ -71,9 +72,15 @@ void ALab_PlayerController::Server_SetReady_Implementation()
 
 	PS->SetReady();
 
+	// Either the maze GameMode (ready-to-start-round) or the Lobby GameMode
+	// (ready-to-start-match) may be active depending on which level we're on.
 	if (ALab_GameMode* GM = GetWorld()->GetAuthGameMode<ALab_GameMode>())
 	{
 		GM->NotifyPlayerReady();
+	}
+	else if (ALab_LobbyGameMode* LobbyGM = GetWorld()->GetAuthGameMode<ALab_LobbyGameMode>())
+	{
+		LobbyGM->NotifyPlayerReady();
 	}
 }
 
